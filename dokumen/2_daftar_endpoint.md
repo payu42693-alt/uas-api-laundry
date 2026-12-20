@@ -2,7 +2,7 @@
 
 Alamat dasar: `http://localhost/laundry/api.php` (contoh: `.../api.php/pelanggan`).
 Format: JSON. Sukses `{"ok":true,"data":...}`, gagal `{"ok":false,"pesan":"..."}`.
-Autentikasi: sesi (cookie) setelah `POST /login`. Semua endpoint selain login butuh login (401 bila belum).
+Autentikasi: sesi (cookie) setelah `POST /login`. Semua endpoint selain login dan logout butuh login (401 bila belum).
 
 | No | Metode | Alamat | Fungsi |
 |---|---|---|---|

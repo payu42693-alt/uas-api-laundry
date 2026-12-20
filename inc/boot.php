@@ -20,6 +20,11 @@ if (!function_exists('mb_substr')) {
 
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
+ini_set('display_errors', '0');
+set_exception_handler(function (Throwable $e) {
+    error_log((string)$e);
+    galat(500, 'Terjadi kesalahan pada server.');
+});
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
