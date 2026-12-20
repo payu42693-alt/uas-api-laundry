@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Laundry</title>
+<style>
+  :root { --utama:#0f6cbd; --garis:#d7dde5; --redup:#5b6673; --bg:#f3f6fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,"Segoe UI",sans-serif; background:var(--bg); color:#1d2733; }
+  header { background:var(--utama); color:#fff; padding:.6rem 1rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:1.1rem; margin:0; flex:1; }
+  nav button { background:transparent; color:#fff; border:1px solid #ffffff80; }
+  nav button.aktif { background:#fff; color:var(--utama); }
+  main { max-width:60rem; margin:1rem auto; padding:0 1rem; }
+  section.kartu, .kartu { background:#fff; border:1px solid var(--garis); border-radius:8px; padding:1rem; margin-bottom:1rem; }
+  h2 { font-size:1.1rem; margin:.2rem 0 .7rem; }
+  label { display:block; font-weight:600; margin:.6rem 0 .2rem; }
+  input, select, textarea, button { font:inherit; padding:.45rem .65rem; border:1px solid #8b96a5; border-radius:6px; }
+  input, select, textarea { width:100%; max-width:26rem; background:#fff; }
+  textarea { max-width:100%; min-height:5rem; }
+  button { background:var(--utama); color:#fff; border-color:var(--utama); cursor:pointer; }
+  button.sekunder { background:#fff; color:var(--utama); }
+  button.bahaya { background:#fff; color:#b42318; border-color:#b42318; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .baris { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+  .pesan { padding:.5rem .75rem; border-radius:6px; margin:.6rem 0; }
+  .pesan.galat { background:#fef3f2; color:#912018; border:1px solid #fda29b; }
+  .pesan.info { background:#eff8ff; color:#175cd3; border:1px solid #b2ddff; }
+  .pesan.ok { background:#ecfdf3; color:#067647; border:1px solid #a6f4c5; }
+  .lencana { display:inline-block; padding:0 .5rem; border-radius:99px; font-size:.8rem; font-weight:600; border:1px solid var(--garis); background:#eef1f5; }
+  .lencana.kilat { background:#fff4e5; border-color:#f5b25a; color:#8a4b00; }
+  .lencana.rawan_luntur { background:#fef3f2; border-color:#fda29b; color:#912018; }
+  .lencana.noda { background:#fffaeb; border-color:#fedf89; color:#93370d; }
+  .redup { color:var(--redup); font-size:.9rem; }
+  .pesanan { border:1px solid var(--garis); border-radius:8px; padding:.75rem; margin-bottom:.75rem; background:#fff; }
+  .pesanan.kilat { border-left:5px solid #f5a524; }
+  .daftar-pilih button { display:block; width:100%; max-width:30rem; text-align:left; margin:.25rem 0; background:#fff; color:inherit; border-color:var(--garis); }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--garis); vertical-align:top; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aplikasi Laundry</h1>
+  <nav id="nav" class="baris" hidden>
+    <button data-tab="kerja">Daftar Kerja</button>
+    <button data-tab="baru">Pesanan Baru</button>
+    <button data-tab="pelanggan">Pelanggan</button>
+    <button id="btn-keluar" class="sekunder">Keluar</button>
+  </nav>
+</header>
+<main>
+  <!-- LOGIN -->
+  <section id="v-login" class="kartu" hidden>
+    <h2>Masuk</h2>
+    <form id="f-login">
+      <label for="l-user">Nama pengguna</label><input id="l-user" autocomplete="username" required>
+      <label for="l-sandi">Kata sandi</label><input id="l-sandi" type="password" autocomplete="current-password" required>
+      <p><button type="submit">Masuk</button></p>
+      <div id="p-login"></div>
+    </form>
+  </section>
+
+  <!-- DAFTAR KERJA -->
+  <section id="v-kerja" hidden>
+    <div class="baris"><h2 style="flex:1">Daftar Kerja</h2><button class="sekunder" id="btn-muat">Muat ulang</button></div>
+    <p class="redup">Paket kilat di atas, lalu menurut waktu masuk. Pesanan diambil/batal tidak ditampilkan.</p>
+    <div id="p-kerja"></div><div id="daftar-kerja"></div>
+  </section>
+
+  <!-- PESANAN BARU -->
+  <section id="v-baru" hidden>
+    <div class="kartu">
+      <h2>1. Pilih pelanggan</h2>
+      <p class="redup">Cari pakai nomor HP (lebih pasti) atau nama. Nama bisa kembar, nomor HP tidak.</p>
+      <div class="baris"><input id="cari-pel" placeholder="Nomor HP atau nama"><button id="btn-cari" class="sekunder">Cari</button></div>
+      <div id="hasil-cari" class="daftar-pilih"></div>
+      <details style="margin-top:.6rem"><summary>Pelanggan baru</summary>
+        <form id="f-pel-baru">
+          <label for="pb-nama">Nama</label><input id="pb-nama" required maxlength="80">
+          <label for="pb-hp">Nomor HP</label><input id="pb-hp" inputmode="tel" required>
+          <label for="pb-alamat">Alamat</label><input id="pb-alamat" required maxlength="255">
+          <p><button type="submit">Simpan pelanggan</button></p>
+        </form>
+      </details>
+      <div id="p-pel"></div>
+    </div>
+    <form id="f-pesanan" class="kartu" hidden>
+      <h2>2. Data pesanan</h2>
+      <p>Pelanggan: <strong id="pel-terpilih"></strong></p>
+      <label for="ps-berat">Berat (kg)</label><input id="ps-berat" type="number" step="0.1" min="0.1" max="100" required>
+      <label for="ps-paket">Paket</label>
+      <select id="ps-paket"><option value="reguler">Reguler</option><option value="kilat">Kilat</option></select>
+      <label for="ps-catatan">Catatan cucian</label>
+      <textarea id="ps-catatan" maxlength="1000" placeholder="Contoh: kemeja putih kena kopi, batik baru lunturan"></textarea>
+      <p><button type="button" id="btn-ai" class="sekunder">Analisis catatan dengan AI</button></p>
+      <label for="ps-kategori">Kategori (boleh diubah petugas)</label>
+      <select id="ps-kategori"><option value="biasa">Biasa</option><option value="noda">Noda</option><option value="rawan_luntur">Rawan luntur</option></select>
+      <p class="redup" id="saran-ai" hidden></p>
+      <div id="p-pesanan"></div>
+      <p><button type="submit">Simpan pesanan</button></p>
+    </form>
+  </section>
+
+  <!-- PELANGGAN -->
+  <section id="v-pelanggan" hidden>
+    <div class="kartu">
+      <h2>Data pelanggan</h2>
+      <div class="baris"><input id="q-pel" placeholder="Cari nama atau nomor HP"><button id="btn-q" class="sekunder">Cari</button></div>
+      <div id="daftar-pel" class="daftar-pilih"></div>
+    </div>
+    <div id="detail-pel" class="kartu" hidden>
+      <h2>Detail &amp; riwayat</h2>
+      <form id="f-edit-pel">
+        <label for="e-nama">Nama</label><input id="e-nama" required maxlength="80">
+        <label for="e-hp">Nomor HP</label><input id="e-hp" required>
+        <label for="e-alamat">Alamat</label><input id="e-alamat" required maxlength="255">
+        <p><button type="submit">Simpan perubahan</button></p>
+        <div id="p-edit"></div>
+      </form>
+      <h2>Riwayat pesanan</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th>Paket</th><th>Berat</th><th>Status</th></tr></thead><tbody id="riwayat"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const API = 'api.php';
+const LABEL = { diterima:'Diterima', dicuci:'Dicuci', disetrika:'Disetrika', siap_diambil:'Siap diambil', diambil:'Diambil', batal:'Batal',
+                biasa:'Biasa', noda:'Noda', rawan_luntur:'Rawan luntur', reguler:'Reguler', kilat:'Kilat' };
+let pelPilih = null, pelEdit = null, hasilAi = null;
+
+function el(tag, attr = {}, ...anak) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attr)) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const a of anak.flat()) e.append(a instanceof Node ? a : document.createTextNode(a ?? ''));
+  return e;
+}
+function pesan(id, jenis, teks) { const p = $(id); p.replaceChildren(teks ? el('div', { class: 'pesan ' + jenis, role: jenis === 'galat' ? 'alert' : 'status' }, teks) : ''); }
+
+async function api(metode, path, badan) {
+  let res, j;
+  try {
+    res = await fetch(API + path, { method: metode, credentials: 'same-origin',
+      headers: badan ? { 'Content-Type': 'application/json' } : {}, body: badan ? JSON.stringify(badan) : undefined });
+    j = await res.json();
+  } catch { throw { pesan: 'Tidak bisa menghubungi server.' }; }
+  if (res.status === 401 && path !== '/login') { tampil('login'); throw { pesan: j.pesan || 'Silakan masuk.' }; }
+  if (!j.ok) throw j;
+  return j.data;
+}
+
+function tampil(tab) {
+  for (const t of ['login', 'kerja', 'baru', 'pelanggan']) $('v-' + t).hidden = t !== tab;
+  $('nav').hidden = tab === 'login';
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('aktif', b.dataset.tab === tab));
+  if (tab === 'kerja') muatKerja();
+  if (tab === 'pelanggan') cariPelanggan();
+}
+document.querySelectorAll('nav [data-tab]').forEach(b => b.addEventListener('click', () => tampil(b.dataset.tab)));
+
+// ---------- Login ----------
+$('f-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { await api('POST', '/login', { username: $('l-user').value, sandi: $('l-sandi').value }); $('l-sandi').value = ''; pesan('p-login', 'ok', ''); tampil('kerja'); }
+  catch (x) { pesan('p-login', 'galat', x.pesan); }
+});
+$('btn-keluar').addEventListener('click', async () => { try { await api('POST', '/logout'); } catch {} tampil('login'); });
+
+// ---------- Daftar kerja ----------
+async function muatKerja() {
+  try {
+    const data = await api('GET', '/pesanan'); pesan('p-kerja', 'galat', '');
+    const w = $('daftar-kerja');
+    if (!data.length) { w.replaceChildren(el('p', { class: 'redup' }, 'Tidak ada pesanan yang sedang dikerjakan.')); return; }
+    w.replaceChildren(...data.map(kartuPesanan));
+  } catch (x) { pesan('p-kerja', 'galat', x.pesan); }
+}
+function kartuPesanan(p) {
+  const selStatus = el('select', { 'aria-label': 'Status pesanan ' + p.id, onchange: () => ubah('status', p.id, { status: selStatus.value }) },
+    ['diterima', 'dicuci', 'disetrika', 'siap_diambil', 'diambil'].map(s => el('option', { value: s, ...(s === p.status ? { selected: '' } : {}) }, LABEL[s])));
+  const selKat = el('select', { 'aria-label': 'Kategori pesanan ' + p.id, onchange: () => ubah('kategori', p.id, { kategori: selKat.value }) },
+    ['biasa', 'noda', 'rawan_luntur'].map(s => el('option', { value: s, ...(s === p.kategori ? { selected: '' } : {}) }, LABEL[s])));
+  return el('div', { class: 'pesanan ' + p.paket },
+    el('div', { class: 'baris' },
+      el('strong', {}, '#' + p.id + ' · ' + p.nama), el('span', { class: 'lencana ' + p.paket }, LABEL[p.paket]),
+      el('span', { class: 'lencana ' + p.kategori }, LABEL[p.kategori]), el('span', { class: 'redup' }, p.berat_kg + ' kg')),
+    el('div', { class: 'redup' }, p.no_hp + ' · ' + p.alamat + ' · masuk ' + p.dibuat),
+    p.catatan ? el('p', {}, 'Catatan: ' + p.catatan) : '',
+    p.saran_ai ? el('p', { class: 'redup' }, 'Saran AI: ' + p.saran_ai) : '',
+    el('div', { class: 'baris' }, el('label', { style: 'margin:0' }, 'Status '), selStatus, el('label', { style: 'margin:0' }, 'Kategori '), selKat,
+      el('button', { class: 'bahaya', onclick: () => { if (confirm('Tandai pesanan #' + p.id + ' sebagai batal?')) ubah('status', p.id, { status: 'batal' }); } }, 'Batal')));
+}
+async function ubah(jenis, id, badan) {
+  try { await api('PATCH', '/pesanan/' + id + '/' + jenis, badan); pesan('p-kerja', 'galat', ''); }
+  catch (x) { pesan('p-kerja', 'galat', x.pesan); }
+  muatKerja();
+}
+$('btn-muat').addEventListener('click', muatKerja);
+
+// ---------- Pesanan baru ----------
+async function cariUntukPesanan() {
+  try {
+    const d = await api('GET', '/pelanggan?q=' + encodeURIComponent($('cari-pel').value));
+    $('hasil-cari').replaceChildren(...(d.length ? d.map(p => el('button', { type: 'button', onclick: () => pilihPel(p) }, p.nama + ' · ' + p.no_hp + ' · ' + p.alamat))
+      : [el('p', { class: 'redup' }, 'Tidak ditemukan. Tambahkan sebagai pelanggan baru.')]));
+    pesan('p-pel', 'galat', '');
+  } catch (x) { pesan('p-pel', 'galat', x.pesan); }
+}
+function pilihPel(p) {
+  pelPilih = p; hasAi(null);
+  $('pel-terpilih').textContent = p.nama + ' (' + p.no_hp + ')';
+  $('f-pesanan').hidden = false; $('ps-berat').focus();
+}
+function hasAi(h) {
+  hasilAi = h; const s = $('saran-ai');
+  s.hidden = !h; s.textContent = h ? 'AI menyarankan kategori "' + LABEL[h.kategori] + '". ' + h.saran : '';
+}
+$('btn-cari').addEventListener('click', cariUntukPesanan);
+$('cari-pel').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); cariUntukPesanan(); } });
+$('f-pel-baru').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const p = await api('POST', '/pelanggan', { nama: $('pb-nama').value, no_hp: $('pb-hp').value, alamat: $('pb-alamat').value });
+    pesan('p-pel', 'ok', 'Pelanggan tersimpan.'); e.target.reset(); pilihPel(p);
+  } catch (x) { pesan('p-pel', 'galat', x.pesan); }
+});
+$('btn-ai').addEventListener('click', async () => {
+  const c = $('ps-catatan').value.trim();
+  if (!c) { pesan('p-pesanan', 'info', 'Isi catatan dulu untuk dianalisis AI.'); return; }
+  const b = $('btn-ai'); b.disabled = true; b.textContent = 'Menganalisis...'; pesan('p-pesanan', 'info', '');
+  try { const h = await api('POST', '/ai/analisis', { catatan: c }); hasAi(h); $('ps-kategori').value = h.kategori; }
+  catch (x) { hasAi(null); pesan('p-pesanan', 'galat', x.pesan); }
+  finally { b.disabled = false; b.textContent = 'Analisis catatan dengan AI'; }
+});
+$('ps-catatan').addEventListener('input', () => hasAi(null));
+$('f-pesanan').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!pelPilih) return;
+  const badan = { pelanggan_id: pelPilih.id, berat_kg: Number($('ps-berat').value), paket: $('ps-paket').value,
+                  catatan: $('ps-catatan').value, kategori: $('ps-kategori').value };
+  if (hasilAi) { badan.kategori_ai = hasilAi.kategori; badan.saran_ai = hasilAi.saran; }
+  try {
+    const r = await api('POST', '/pesanan', badan);
+    pesan('p-pesanan', 'ok', 'Pesanan #' + r.id + ' tersimpan.');
+    $('ps-berat').value = ''; $('ps-catatan').value = ''; $('ps-paket').value = 'reguler'; $('ps-kategori').value = 'biasa'; hasAi(null);
+  } catch (x) { pesan('p-pesanan', 'galat', x.pesan); }
+});
+
+// ---------- Pelanggan ----------
+async function cariPelanggan() {
+  try {
+    const d = await api('GET', '/pelanggan?q=' + encodeURIComponent($('q-pel').value));
+    $('daftar-pel').replaceChildren(...(d.length ? d.map(p => el('button', { type: 'button', onclick: () => bukaPel(p.id) }, p.nama + ' · ' + p.no_hp)) : [el('p', { class: 'redup' }, 'Tidak ada data.')]));
+  } catch (x) { $('daftar-pel').replaceChildren(el('div', { class: 'pesan galat' }, x.pesan)); }
+}
+async function bukaPel(id) {
+  try {
+    const p = await api('GET', '/pelanggan/' + id); pelEdit = p.id; pesan('p-edit', 'galat', '');
+    $('e-nama').value = p.nama; $('e-hp').value = p.no_hp; $('e-alamat').value = p.alamat;
+    $('riwayat').replaceChildren(...(p.riwayat.length ? p.riwayat.map(r => el('tr', {}, el('td', {}, r.dibuat), el('td', {}, LABEL[r.paket]), el('td', {}, r.berat_kg + ' kg'), el('td', {}, LABEL[r.status])))
+      : [el('tr', {}, el('td', { colspan: 4, class: 'redup' }, 'Belum ada pesanan.'))]));
+    $('detail-pel').hidden = false;
+  } catch (x) { alert(x.pesan); }
+}
+$('btn-q').addEventListener('click', cariPelanggan);
+$('q-pel').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); cariPelanggan(); } });
+$('f-edit-pel').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { await api('PUT', '/pelanggan/' + pelEdit, { nama: $('e-nama').value, no_hp: $('e-hp').value, alamat: $('e-alamat').value }); pesan('p-edit', 'ok', 'Tersimpan.'); cariPelanggan(); }
+  catch (x) { pesan('p-edit', 'galat', x.pesan); }
+});
+
+// ---------- Mulai ----------
+api('GET', '/saya').then(() => tampil('kerja')).catch(() => tampil('login'));
+</script>
+</body>
+</html>
