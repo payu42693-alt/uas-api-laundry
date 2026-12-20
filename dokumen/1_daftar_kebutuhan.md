@@ -9,7 +9,7 @@ Pesanan masih ditulis di nota kertas: nota hilang atau tulisan pudar, cucian ter
 
 | Kode | Kebutuhan | Keterangan dari percakapan |
 |---|---|---|
-| K1 | Petugas masuk dengan nama pengguna dan kata sandi | |
+| K1 | Petugas masuk dengan nama pengguna dan kata sandi | Hanya 4 petugas yang memakai aplikasi, pelanggan tidak ikut memakai. Kata sandi dibuat sederhana karena ada yang suka lupa. |
 | K2 | Mencatat pelanggan: nama, nomor HP, alamat | Alamat penting untuk antar cucian. |
 | K3 | Nomor HP unik per pelanggan | Pelanggan dikenali dari nomor HP, bukan nama. Satu nomor HP hanya untuk satu pelanggan. |
 | K4 | Mencari pelanggan dengan nama atau nomor HP | Nama tetap boleh dipakai untuk mencari (boleh kembar). |
@@ -39,4 +39,3 @@ Pesanan masih ditulis di nota kertas: nota hilang atau tulisan pudar, cucian ter
 1. Jika catatan mengandung noda **dan** rawan luntur, AI diminta memilih *rawan luntur* (karena harus dipisah dari cucian lain). Petugas tetap bisa mengganti.
 2. Pesanan berstatus *diambil* atau *batal* bersifat final (tidak bisa diubah lagi).
 3. Harga tidak dibahas di percakapan, sehingga tidak dibuat.
-4. Percakapan tidak membahas login. Login petugas ditambahkan sebagai pengaman dasar agar data pelanggan tidak bisa dibuka sembarang orang.
