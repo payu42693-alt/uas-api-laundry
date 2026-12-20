@@ -3,48 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aplikasi Laundry</title>
+<title>Laundry</title>
 <style>
-  :root { --utama:#0f6cbd; --garis:#d7dde5; --redup:#5b6673; --bg:#f3f6fa; }
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap');
+  :root {
+    --tinta:#0f2f3a; --laut:#0b7a75; --laut-tua:#075b57; --buih:#eaf3f2; --kertas:#fffdf8;
+    --matahari:#ffc83d; --garis:#c9d9d7; --redup:#51666b;
+    --luntur:#a8244f; --luntur-bg:#fde8ef; --noda:#8a4b05; --noda-bg:#fff0cf;
+    --judul:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+    --isi:"Figtree","Segoe UI",system-ui,sans-serif;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.5 system-ui,"Segoe UI",sans-serif; background:var(--bg); color:#1d2733; }
-  header { background:var(--utama); color:#fff; padding:.6rem 1rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
-  header h1 { font-size:1.1rem; margin:0; flex:1; }
-  nav button { background:transparent; color:#fff; border:1px solid #ffffff80; }
-  nav button.aktif { background:#fff; color:var(--utama); }
-  main { max-width:60rem; margin:1rem auto; padding:0 1rem; }
-  section.kartu, .kartu { background:#fff; border:1px solid var(--garis); border-radius:8px; padding:1rem; margin-bottom:1rem; }
-  h2 { font-size:1.1rem; margin:.2rem 0 .7rem; }
-  label { display:block; font-weight:600; margin:.6rem 0 .2rem; }
-  input, select, textarea, button { font:inherit; padding:.45rem .65rem; border:1px solid #8b96a5; border-radius:6px; }
-  input, select, textarea { width:100%; max-width:26rem; background:#fff; }
-  textarea { max-width:100%; min-height:5rem; }
-  button { background:var(--utama); color:#fff; border-color:var(--utama); cursor:pointer; }
-  button.sekunder { background:#fff; color:var(--utama); }
-  button.bahaya { background:#fff; color:#b42318; border-color:#b42318; }
+  body { margin:0; font:16px/1.55 var(--isi); color:var(--tinta); background:var(--buih);
+    background-image:radial-gradient(circle at 1px 1px, #cfe0de 1px, transparent 0); background-size:22px 22px; }
+  h1,h2,h3 { font-family:var(--judul); letter-spacing:-.01em; margin:0; }
+  h2 { font-size:1.35rem; margin:.1rem 0 .7rem; }
+
+  header { background:var(--tinta); color:#fff; padding:.7rem 1.25rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; border-bottom:4px solid var(--matahari); }
+  .merek { display:flex; align-items:center; gap:.6rem; flex:1; min-width:10rem; }
+  .merek svg { flex:none; }
+  .merek h1 { font-size:1.35rem; font-weight:800; }
+  nav { display:flex; gap:.4rem; flex-wrap:wrap; }
+  nav button { background:transparent; color:#dcebea; border:2px solid transparent; border-radius:99px; padding:.35rem .9rem; font-weight:700; }
+  nav button:hover { border-color:#ffffff40; }
+  nav button.aktif { background:var(--matahari); color:var(--tinta); }
+  nav #btn-keluar { border-color:#ffffff55; color:#fff; }
+
+  main { max-width:62rem; margin:1.5rem auto; padding:0 1rem; }
+  .kartu { background:var(--kertas); border:2px solid var(--tinta); border-radius:14px; padding:1.1rem 1.25rem; margin-bottom:1.1rem; box-shadow:5px 5px 0 var(--tinta); }
+
+  label { display:block; font-weight:700; margin:.7rem 0 .2rem; }
+  input, select, textarea, button { font:inherit; padding:.5rem .75rem; border:2px solid var(--tinta); border-radius:10px; }
+  input, select, textarea { width:100%; max-width:28rem; background:#fff; color:var(--tinta); }
+  textarea { max-width:100%; min-height:5.5rem; }
+  button { background:var(--laut); color:#fff; border-color:var(--tinta); font-weight:700; cursor:pointer; }
+  button:hover { background:var(--laut-tua); }
+  button.sekunder { background:#fff; color:var(--tinta); }
+  button.sekunder:hover { background:var(--buih); }
+  button.bahaya { background:#fff; color:var(--luntur); border-color:var(--luntur); }
+  button.bahaya:hover { background:var(--luntur-bg); }
   button:disabled { opacity:.6; cursor:wait; }
+  :focus-visible { outline:3px solid var(--matahari); outline-offset:2px; }
   .baris { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
-  .pesan { padding:.5rem .75rem; border-radius:6px; margin:.6rem 0; }
-  .pesan.galat { background:#fef3f2; color:#912018; border:1px solid #fda29b; }
-  .pesan.info { background:#eff8ff; color:#175cd3; border:1px solid #b2ddff; }
-  .pesan.ok { background:#ecfdf3; color:#067647; border:1px solid #a6f4c5; }
-  .lencana { display:inline-block; padding:0 .5rem; border-radius:99px; font-size:.8rem; font-weight:600; border:1px solid var(--garis); background:#eef1f5; }
-  .lencana.kilat { background:#fff4e5; border-color:#f5b25a; color:#8a4b00; }
-  .lencana.rawan_luntur { background:#fef3f2; border-color:#fda29b; color:#912018; }
-  .lencana.noda { background:#fffaeb; border-color:#fedf89; color:#93370d; }
-  .redup { color:var(--redup); font-size:.9rem; }
-  .pesanan { border:1px solid var(--garis); border-radius:8px; padding:.75rem; margin-bottom:.75rem; background:#fff; }
-  .pesanan.kilat { border-left:5px solid #f5a524; }
-  .daftar-pilih button { display:block; width:100%; max-width:30rem; text-align:left; margin:.25rem 0; background:#fff; color:inherit; border-color:var(--garis); }
+  .redup { color:var(--redup); font-size:.92rem; }
+  summary { cursor:pointer; font-weight:700; }
+
+  .pesan { padding:.55rem .8rem; border-radius:10px; margin:.7rem 0; border:2px solid; font-weight:500; }
+  .pesan.galat { background:var(--luntur-bg); color:#7a1238; border-color:var(--luntur); }
+  .pesan.info { background:#e3f1ff; color:#0b4a80; border-color:#7ab6ea; }
+  .pesan.ok { background:#dff5e8; color:#0b5a30; border-color:#5cc088; }
+
+  .lencana { display:inline-block; padding:.05rem .65rem; border-radius:99px; font-size:.82rem; font-weight:700; border:2px solid var(--tinta); background:#fff; }
+  .lencana.kilat { background:var(--matahari); }
+  .lencana.noda { background:var(--noda-bg); color:var(--noda); border-color:var(--noda); }
+  .lencana.rawan_luntur { background:var(--luntur-bg); color:var(--luntur); border-color:var(--luntur); }
+
+  /* Login */
+  .masuk { display:grid; grid-template-columns:1.1fr 1fr; gap:2rem; align-items:center; padding:2rem; }
+  .masuk h2 { font-size:2.2rem; font-weight:800; line-height:1.1; }
+  .masuk .sapa { font-size:1.05rem; color:var(--redup); margin:.8rem 0 0; max-width:28rem; }
+  @media (max-width:720px) { .masuk { grid-template-columns:1fr; padding:1.25rem; } .masuk h2 { font-size:1.7rem; } }
+
+  /* Kartu pesanan seperti label cucian */
+  .pesanan { display:grid; grid-template-columns:6.5rem 1fr; background:var(--kertas); border:2px solid var(--tinta); border-radius:14px; margin-bottom:1rem; overflow:hidden; box-shadow:5px 5px 0 var(--tinta); }
+  .pesanan .label { background:var(--buih); border-right:2px dashed var(--tinta); padding:.8rem .5rem; display:flex; flex-direction:column; align-items:center; gap:.5rem; text-align:center; }
+  .pesanan.kilat .label { background:var(--matahari); }
+  .pesanan .no { font:800 1.9rem/1 var(--judul); }
+  .pesanan .berat { font-weight:700; }
+  .pesanan .isi { padding:.8rem 1rem; min-width:0; }
+  .pesanan h3 { font-size:1.2rem; }
+  .pesanan .kontak { display:flex; flex-wrap:wrap; gap:.15rem 1.1rem; color:var(--redup); font-size:.92rem; margin:.1rem 0 .5rem; }
+  .pesanan .catatan { margin:.4rem 0; overflow-wrap:anywhere; }
+  .pesanan .saran { background:var(--buih); border-left:4px solid var(--laut); padding:.4rem .7rem; border-radius:0 8px 8px 0; margin:.4rem 0 .7rem; font-size:.93rem; }
+  .jalur { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:.35rem; padding:0; margin:.6rem 0; }
+  .jalur li { font-size:.82rem; font-weight:700; color:var(--redup); border-top:6px solid var(--garis); padding-top:.25rem; }
+  .jalur li.lewat { border-color:var(--laut); color:var(--tinta); }
+  .jalur li.kini { border-color:var(--tinta); color:var(--tinta); }
+  .aksi { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:end; }
+  .aksi label { margin:0 0 .15rem; font-size:.85rem; }
+  .aksi select { width:auto; padding:.35rem .6rem; }
+  .aksi button { padding:.4rem .8rem; }
+  @media (max-width:560px) { .pesanan { grid-template-columns:1fr; } .pesanan .label { flex-direction:row; justify-content:space-between; border-right:0; border-bottom:2px dashed var(--tinta); } }
+
+  .kosong { text-align:center; padding:2.2rem 1rem; border:2px dashed var(--garis); border-radius:14px; background:var(--kertas); }
+
+  .daftar-pilih button { display:block; width:100%; max-width:34rem; text-align:left; margin:.35rem 0; background:#fff; color:var(--tinta); }
+  .daftar-pilih button:hover { background:var(--matahari); }
   table { border-collapse:collapse; width:100%; }
-  th, td { text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--garis); vertical-align:top; }
+  th, td { text-align:left; padding:.45rem .6rem; border-bottom:2px solid var(--garis); vertical-align:top; }
+  th { font-family:var(--judul); }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Aplikasi Laundry</h1>
-  <nav id="nav" class="baris" hidden>
+  <div class="merek">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffc83d"/><path d="M17 6c4 5.5 7 8.6 7 12.2A7 7 0 0 1 10 18.2C10 14.6 13 11.5 17 6z" fill="#0f2f3a"/><circle cx="14.2" cy="19.5" r="1.7" fill="#ffc83d"/></svg>
+    <h1>Laundry</h1>
+  </div>
+  <nav id="nav" hidden>
     <button data-tab="kerja">Daftar Kerja</button>
     <button data-tab="baru">Pesanan Baru</button>
     <button data-tab="pelanggan">Pelanggan</button>
@@ -53,8 +110,11 @@
 </header>
 <main>
   <!-- LOGIN -->
-  <section id="v-login" class="kartu" hidden>
-    <h2>Masuk</h2>
+  <section id="v-login" class="kartu masuk" hidden>
+    <div>
+      <h2>Cucian tercatat, tidak tertukar.</h2>
+      <p class="sapa">Masuk untuk mencatat pesanan, memantau daftar kerja, dan melihat riwayat pelanggan.</p>
+    </div>
     <form id="f-login">
       <label for="l-user">Nama pengguna</label><input id="l-user" autocomplete="username" required>
       <label for="l-sandi">Kata sandi</label><input id="l-sandi" type="password" autocomplete="current-password" required>
@@ -177,24 +237,33 @@ async function muatKerja() {
   try {
     const data = await api('GET', '/pesanan'); pesan('p-kerja', 'galat', '');
     const w = $('daftar-kerja');
-    if (!data.length) { w.replaceChildren(el('p', { class: 'redup' }, 'Tidak ada pesanan yang sedang dikerjakan.')); return; }
+    if (!data.length) { w.replaceChildren(el('div', { class: 'kosong' }, el('h3', {}, 'Belum ada cucian yang dikerjakan'), el('p', { class: 'redup' }, 'Buka Pesanan Baru untuk mencatat cucian masuk.'))); return; }
     w.replaceChildren(...data.map(kartuPesanan));
   } catch (x) { pesan('p-kerja', 'galat', x.pesan); }
 }
+const LANGKAH = ['diterima', 'dicuci', 'disetrika', 'siap_diambil'];
+function jalur(status) {
+  const i = LANGKAH.indexOf(status);
+  return el('ol', { class: 'jalur', 'aria-label': 'Tahap pesanan' },
+    LANGKAH.map((st, k) => el('li', { class: k < i ? 'lewat' : (k === i ? 'kini' : '') }, LABEL[st])));
+}
 function kartuPesanan(p) {
-  const selStatus = el('select', { 'aria-label': 'Status pesanan ' + p.id, onchange: () => ubah('status', p.id, { status: selStatus.value }) },
+  const selStatus = el('select', { id: 'st-' + p.id, onchange: () => ubah('status', p.id, { status: selStatus.value }) },
     ['diterima', 'dicuci', 'disetrika', 'siap_diambil', 'diambil'].map(s => el('option', { value: s, ...(s === p.status ? { selected: '' } : {}) }, LABEL[s])));
-  const selKat = el('select', { 'aria-label': 'Kategori pesanan ' + p.id, onchange: () => ubah('kategori', p.id, { kategori: selKat.value }) },
+  const selKat = el('select', { id: 'kt-' + p.id, onchange: () => ubah('kategori', p.id, { kategori: selKat.value }) },
     ['biasa', 'noda', 'rawan_luntur'].map(s => el('option', { value: s, ...(s === p.kategori ? { selected: '' } : {}) }, LABEL[s])));
-  return el('div', { class: 'pesanan ' + p.paket },
-    el('div', { class: 'baris' },
-      el('strong', {}, '#' + p.id + ' · ' + p.nama), el('span', { class: 'lencana ' + p.paket }, LABEL[p.paket]),
-      el('span', { class: 'lencana ' + p.kategori }, LABEL[p.kategori]), el('span', { class: 'redup' }, p.berat_kg + ' kg')),
-    el('div', { class: 'redup' }, p.no_hp + ' · ' + p.alamat + ' · masuk ' + p.dibuat),
-    p.catatan ? el('p', {}, 'Catatan: ' + p.catatan) : '',
-    p.saran_ai ? el('p', { class: 'redup' }, 'Saran AI: ' + p.saran_ai) : '',
-    el('div', { class: 'baris' }, el('label', { style: 'margin:0' }, 'Status '), selStatus, el('label', { style: 'margin:0' }, 'Kategori '), selKat,
-      el('button', { class: 'bahaya', onclick: () => { if (confirm('Tandai pesanan #' + p.id + ' sebagai batal?')) ubah('status', p.id, { status: 'batal' }); } }, 'Batal')));
+  return el('article', { class: 'pesanan ' + p.paket },
+    el('div', { class: 'label' }, el('span', { class: 'no' }, '#' + p.id), el('span', { class: 'lencana ' + p.paket }, LABEL[p.paket]), el('span', { class: 'berat' }, p.berat_kg + ' kg')),
+    el('div', { class: 'isi' },
+      el('div', { class: 'baris' }, el('h3', {}, p.nama), el('span', { class: 'lencana ' + p.kategori }, LABEL[p.kategori])),
+      el('div', { class: 'kontak' }, el('span', {}, p.no_hp), el('span', {}, p.alamat), el('span', {}, 'Masuk ' + p.dibuat)),
+      p.catatan ? el('p', { class: 'catatan' }, p.catatan) : '',
+      p.saran_ai ? el('p', { class: 'saran' }, 'Saran AI: ' + p.saran_ai) : '',
+      jalur(p.status),
+      el('div', { class: 'aksi' },
+        el('div', {}, el('label', { for: 'st-' + p.id }, 'Status'), selStatus),
+        el('div', {}, el('label', { for: 'kt-' + p.id }, 'Kategori'), selKat),
+        el('button', { class: 'bahaya', onclick: () => { if (confirm('Tandai pesanan #' + p.id + ' sebagai batal?')) ubah('status', p.id, { status: 'batal' }); } }, 'Batal pesanan'))));
 }
 async function ubah(jenis, id, badan) {
   try { await api('PATCH', '/pesanan/' + id + '/' + jenis, badan); pesan('p-kerja', 'galat', ''); }
